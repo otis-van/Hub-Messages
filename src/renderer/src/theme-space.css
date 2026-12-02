@@ -1,0 +1,738 @@
+/* Space Age theme, the same as Ruota's: a retro sci-fi terminal on a tube TV.
+   Green phosphor text on a black-green screen, thin glowing outline boxes,
+   rainbow stripes, inverse-video selection, chunky capsule keys with a
+   double outline, dashed rulers, and a CRT picture on top (scan lines,
+   colour fringing, curved dark corners, rolling refresh band). */
+:root[data-theme='space'] {
+  --yellow: #f3dfa8;
+  --lime: #6dff9a;
+  --mint: #7fc4b4;
+  --lilac: #9fb3d9;
+  --pink: #ff7a52;
+  --blue: #8fd0e8;
+  --orange: #ff9a2e;
+  --red: #ff4b3e;
+  --green: #6dff9a;
+  --white: #eafff0;
+  --on-accent: #08100b;
+
+  --bg: #050806;
+  --blob: #050806;
+  --surface: #08100b;
+  --surface-alt: #0f1d14;
+  --ink: #3fdc7e;
+  --shadow: transparent;
+  --text: #a6f7bd;
+  --text-light: #62b67e;
+  --muted: #3c7a51;
+  --green-text: #6dff9a;
+  --red-text: #ff7a6a;
+
+  --phosphor: #6dff9a;
+  --phosphor-dim: rgba(109, 255, 154, 0.35);
+  --amber: #ffb547;
+  --rainbow: linear-gradient(180deg, #ff4b3e 0 25%, #ff9a2e 25% 50%, #f6d34a 50% 75%, #4fb4ff 75% 100%);
+
+  --bw: 1.5px;
+  --radius: 8px;
+  --drop: 0 0 14px rgba(63, 220, 126, 0.18), inset 0 0 22px rgba(63, 220, 126, 0.06);
+  --drop-sm: none;
+  --f-text: 'Share Tech Mono', 'Consolas', monospace;
+  --f-title: 'Michroma', 'Eurostile', sans-serif;
+  --f-mono: 'VT323', 'Share Tech Mono', monospace;
+  color-scheme: dark;
+}
+
+/* ---------- screen: black-green glass with a faint dot grid ---------- */
+[data-theme='space'] body {
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 45%, rgba(40, 120, 70, 0.16), transparent 75%),
+    radial-gradient(circle, rgba(109, 255, 154, 0.07) 1px, transparent 1.6px) 0 0 / 20px 20px,
+    var(--bg);
+  text-shadow:
+    -0.7px 0 rgba(255, 50, 80, 0.4),
+    0.7px 0 rgba(50, 170, 255, 0.4),
+    0 0 5px rgba(109, 255, 154, 0.45);
+}
+[data-theme='space'] ::-webkit-scrollbar-thumb {
+  background: var(--phosphor-dim);
+  border: 6px solid transparent;
+  background-clip: content-box;
+  border-radius: 0;
+}
+[data-theme='space'] ::selection {
+  background: var(--phosphor);
+  color: var(--on-accent);
+}
+
+/* ---------- boxes: thin glowing outlines, nothing filled ---------- */
+[data-theme='space'] .boxed,
+[data-theme='space'] .win {
+  background: rgba(6, 14, 9, 0.82);
+  border-color: var(--ink);
+}
+[data-theme='space'] .win-bar {
+  position: relative;
+  background: transparent !important;
+  border-bottom: 0;
+  min-height: 34px;
+  padding: 8px 10px 12px 14px;
+}
+/* Rainbow stripes under every header. */
+[data-theme='space'] .win-bar::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 2px;
+  height: 6px;
+  background: var(--rainbow);
+  opacity: 0.9;
+  -webkit-mask: repeating-linear-gradient(180deg, #000 0 1px, transparent 1px 1.5px);
+}
+[data-theme='space'] .win-title {
+  font-family: var(--f-text);
+  font-size: 13px;
+  color: var(--phosphor);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+[data-theme='space'] .win-title::before {
+  content: '> ';
+  color: var(--text-light);
+}
+/* The main service window's title is a prompt with a blinking cursor. */
+[data-theme='space'] .stage .win-title::after {
+  content: '█';
+  margin-left: 3px;
+  animation: crt-cursor 1.1s steps(1) infinite;
+}
+@keyframes crt-cursor {
+  50% {
+    opacity: 0;
+  }
+}
+[data-theme='space'] .bar-btn {
+  background: transparent;
+  border: var(--bw) solid var(--ink);
+  border-radius: 5px;
+  color: var(--phosphor);
+  box-shadow: inset 0 0 8px rgba(63, 220, 126, 0.12);
+}
+[data-theme='space'] .bar-btn:hover {
+  background: rgba(109, 255, 154, 0.14);
+  box-shadow: 0 0 12px rgba(63, 220, 126, 0.45);
+}
+/* The services sit above the CRT layers (z-index 9997-9999), so the TV effect
+   only covers Hub's own frame and never the chats themselves. */
+[data-theme='space'] .stage > .win-body {
+  background: #020403;
+  z-index: 10000;
+}
+
+/* ---------- title bar: a terminal prompt with a blinking cursor ---------- */
+[data-theme='space'] .titlebar {
+  background: #020403;
+  border-bottom: var(--bw) solid var(--phosphor-dim);
+}
+[data-theme='space'] .titlebar-name {
+  font: 400 20px var(--f-mono);
+  color: var(--phosphor);
+  letter-spacing: 1px;
+}
+[data-theme='space'] .titlebar-name::before {
+  content: 'C:\\> ';
+  color: var(--text-light);
+}
+[data-theme='space'] .titlebar-name::after {
+  content: '█';
+  margin-left: 2px;
+  animation: crt-cursor 1.1s steps(1) infinite;
+}
+[data-theme='space'] .titlebar-btns button {
+  border: 2px solid #020403;
+  color: #020403;
+  text-shadow: none;
+}
+[data-theme='space'] .titlebar-btns .min {
+  background: #f6d34a;
+  box-shadow: 0 0 10px #f6d34a;
+}
+[data-theme='space'] .titlebar-btns .max {
+  background: var(--phosphor);
+  box-shadow: 0 0 10px var(--phosphor);
+}
+[data-theme='space'] .titlebar-btns .close {
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red);
+}
+[data-theme='space'] .titlebar-btns button:hover {
+  transform: none;
+  filter: brightness(1.15);
+}
+[data-theme='space'] .titlebar-btns button:active {
+  transform: scale(0.92);
+}
+[data-theme='space'] .titlebar-btns button:focus-visible {
+  outline: 2px solid var(--phosphor);
+}
+
+/* ---------- keys: chunky capsules with a double outline, as on a console ---------- */
+[data-theme='space'] .btn {
+  --ring: var(--orange);
+  min-height: 42px;
+  border: 2px solid #050806;
+  border-radius: 13px;
+  padding: 0 18px;
+  font-family: var(--f-title);
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  text-shadow: none;
+  color: var(--on-accent);
+  box-shadow:
+    0 0 0 2px var(--ring),
+    0 0 14px color-mix(in srgb, var(--ring) 35%, transparent);
+  transition:
+    transform 70ms,
+    box-shadow 120ms,
+    filter 120ms;
+}
+[data-theme='space'] .btn.small {
+  min-height: 32px;
+  font-size: 10px;
+  padding: 0 13px;
+  border-radius: 11px;
+}
+[data-theme='space'] .btn:hover:not(:disabled) {
+  transform: none;
+  filter: brightness(1.1);
+  box-shadow:
+    0 0 0 2px var(--ring),
+    0 0 22px color-mix(in srgb, var(--ring) 60%, transparent);
+}
+[data-theme='space'] .btn:active:not(:disabled) {
+  transform: scale(0.97);
+  filter: brightness(0.92);
+}
+[data-theme='space'] .btn.lime {
+  --ring: var(--phosphor);
+}
+[data-theme='space'] .btn.red {
+  --ring: #ffb0a6;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.28) 1px, transparent 1.4px);
+  background-size: 5px 5px;
+}
+[data-theme='space'] .btn.pink,
+[data-theme='space'] .btn.lilac,
+[data-theme='space'] .btn.blue {
+  --ring: #f3dfa8;
+}
+/* Speed lines on the main cream keys. */
+[data-theme='space'] .btn:not(.small):not(.surface):not(.red) {
+  background-image: repeating-linear-gradient(180deg, transparent 0 3px, var(--orange) 3px 5px);
+  background-size: 100% 12px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+}
+/* Plain keys are terminal buttons: green outline, green text. */
+[data-theme='space'] .btn.surface {
+  --ring: transparent;
+  background: transparent;
+  border: var(--bw) solid var(--ink);
+  color: var(--phosphor);
+  font-family: var(--f-text);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-shadow: 0 0 6px rgba(109, 255, 154, 0.5);
+  box-shadow: inset 0 0 10px rgba(63, 220, 126, 0.1);
+}
+[data-theme='space'] .btn.surface:hover:not(:disabled) {
+  background: rgba(109, 255, 154, 0.12);
+  box-shadow: 0 0 12px rgba(63, 220, 126, 0.35);
+}
+[data-theme='space'] .btn.btn:disabled {
+  --ring: transparent;
+  background: transparent;
+  border: var(--bw) dashed var(--muted);
+  color: var(--muted);
+  box-shadow: none;
+}
+[data-theme='space'] .btn:focus-visible,
+[data-theme='space'] .tile:focus-visible,
+[data-theme='space'] .nav-item:focus-visible,
+[data-theme='space'] .card:focus-visible,
+[data-theme='space'] .bar-btn:focus-visible {
+  outline: 2px solid var(--phosphor);
+  outline-offset: 4px;
+}
+
+/* ---------- rail: glowing wordmark with a rainbow flag ---------- */
+[data-theme='space'] .logo {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  color: var(--phosphor);
+  padding: 6px 0 2px;
+}
+[data-theme='space'] .logo b {
+  font-family: var(--f-title);
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-shadow:
+    -1px 0 rgba(255, 50, 80, 0.6),
+    1px 0 rgba(50, 170, 255, 0.6),
+    0 0 12px rgba(109, 255, 154, 0.7);
+}
+[data-theme='space'] .logo::after {
+  content: '';
+  display: block;
+  height: 7px;
+  margin: 7px auto 0;
+  width: 70%;
+  background: var(--rainbow);
+}
+[data-theme='space'] .rail-foot {
+  background: transparent;
+  border-top: 2px dashed var(--phosphor-dim);
+}
+[data-theme='space'] .tile {
+  border-radius: 8px;
+}
+[data-theme='space'] .tile:hover {
+  background: rgba(109, 255, 154, 0.07);
+}
+[data-theme='space'] .tile.on {
+  background: rgba(109, 255, 154, 0.1);
+  border-color: var(--c, var(--ink));
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--c, var(--ink)) 45%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--c, var(--ink)) 20%, transparent);
+}
+[data-theme='space'] .tile:active {
+  transform: scale(0.96);
+}
+[data-theme='space'] .tile img {
+  filter: saturate(1.2) contrast(1.05) drop-shadow(0 0 5px rgba(109, 255, 154, 0.3));
+}
+[data-theme='space'] .tile.tool {
+  background: transparent;
+  border: var(--bw) solid var(--ink);
+  color: var(--phosphor);
+  box-shadow: inset 0 0 10px rgba(63, 220, 126, 0.1);
+}
+[data-theme='space'] .tile.tool:hover {
+  background: rgba(109, 255, 154, 0.14);
+  color: var(--phosphor);
+  box-shadow: 0 0 12px rgba(63, 220, 126, 0.45);
+}
+/* Unread counts glow amber, like Ruota's counters. */
+[data-theme='space'] .badge {
+  border: 0;
+  border-radius: 3px;
+  background: var(--amber);
+  color: var(--on-accent);
+  font: 400 17px/1 var(--f-mono);
+  text-shadow: none;
+  box-shadow: 0 0 10px rgba(255, 181, 71, 0.7);
+}
+[data-theme='space'] .dot {
+  border: 0;
+  border-radius: 2px;
+  width: 9px;
+  height: 9px;
+  top: -1px;
+  right: -1px;
+  background: var(--amber);
+  box-shadow: 0 0 8px var(--amber);
+}
+[data-theme='space'] .muted-mark {
+  border: var(--bw) solid var(--ink);
+  background: #050806;
+  color: var(--phosphor);
+}
+
+/* ---------- settings: a terminal menu ---------- */
+[data-theme='space'] .nav-item {
+  font-family: var(--f-text);
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border-radius: 6px;
+  color: var(--text);
+}
+[data-theme='space'] .nav-item:hover {
+  background: rgba(109, 255, 154, 0.07);
+}
+[data-theme='space'] .nav-item.on {
+  background: rgba(109, 255, 154, 0.1);
+  color: var(--phosphor);
+  border: var(--bw) solid var(--ink);
+  box-shadow: 0 0 12px rgba(63, 220, 126, 0.25);
+}
+[data-theme='space'] .nav-item.on::after {
+  content: '›';
+  font-size: 18px;
+  line-height: 0;
+  margin-left: 4px;
+}
+[data-theme='space'] .nav-dot,
+[data-theme='space'] .nav-item.on .nav-dot {
+  width: 9px;
+  height: 9px;
+  border: 0;
+  border-radius: 0;
+  background: var(--c, var(--lime));
+  box-shadow: 0 0 6px var(--c, var(--lime));
+}
+[data-theme='space'] .modal nav {
+  background: transparent !important;
+  border-right: 2px dashed var(--phosphor-dim) !important;
+}
+[data-theme='space'] .title {
+  font-family: var(--f-mono);
+  font-size: 1.5em;
+  letter-spacing: 1px;
+  color: var(--phosphor);
+}
+[data-theme='space'] h3.title {
+  font-size: 30px !important;
+  text-transform: uppercase;
+}
+[data-theme='space'] .row {
+  border-bottom: 2px dashed var(--phosphor-dim);
+}
+[data-theme='space'] .row .font-bold {
+  font-weight: 400;
+  color: var(--phosphor);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+[data-theme='space'] .label {
+  font-family: var(--f-text);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+[data-theme='space'] .label::before {
+  content: '// ';
+}
+
+[data-theme='space'] .seg {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 6px;
+}
+[data-theme='space'] .seg button {
+  font-family: var(--f-text);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  border-radius: 4px;
+  color: var(--text-light);
+}
+[data-theme='space'] .seg button:hover {
+  background: rgba(109, 255, 154, 0.07);
+}
+[data-theme='space'] .seg button.on {
+  background: var(--phosphor);
+  color: var(--on-accent);
+  outline: 0;
+  text-shadow: none;
+  box-shadow: 0 0 14px rgba(109, 255, 154, 0.5);
+}
+
+[data-theme='space'] .switch {
+  background: transparent;
+  box-shadow: none;
+}
+[data-theme='space'] .switch i {
+  border: 0;
+  background: var(--muted);
+  top: 3.5px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+}
+[data-theme='space'] .switch.on {
+  background: rgba(109, 255, 154, 0.15);
+  box-shadow: 0 0 12px rgba(63, 220, 126, 0.45);
+}
+[data-theme='space'] .switch.on i {
+  left: 27px;
+  background: var(--phosphor);
+  box-shadow: 0 0 8px var(--phosphor);
+}
+
+[data-theme='space'] .field {
+  background: rgba(3, 6, 4, 0.9);
+  color: var(--phosphor);
+  border: var(--bw) solid var(--ink);
+  border-radius: 6px;
+  font-family: var(--f-text);
+  font-weight: 400;
+  letter-spacing: 1px;
+  box-shadow: inset 0 0 12px rgba(63, 220, 126, 0.08);
+  caret-color: var(--phosphor);
+}
+[data-theme='space'] .field:focus {
+  background: rgba(3, 6, 4, 0.9);
+  color: var(--phosphor);
+  box-shadow:
+    0 0 14px rgba(63, 220, 126, 0.4),
+    inset 0 0 12px rgba(63, 220, 126, 0.12);
+}
+
+/* Account cards: the coloured header becomes a dashed ruler with a glowing service dot. */
+[data-theme='space'] .inst-head {
+  background: transparent !important;
+  border-bottom: 2px dashed var(--phosphor-dim) !important;
+}
+[data-theme='space'] .inst-state {
+  font-family: var(--f-text);
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  color: var(--phosphor);
+}
+:root:not([data-theme='space']) .inst-state {
+  color: #111;
+}
+:root:not([data-theme='space']) .inst-head.off .inst-state {
+  color: var(--text);
+}
+[data-theme='space'] li.boxed {
+  box-shadow: inset 0 0 18px rgba(63, 220, 126, 0.06) !important;
+}
+[data-theme='space'] .chip {
+  border: 0;
+  border-radius: 3px;
+  font: 400 15px var(--f-mono);
+  color: var(--on-accent);
+  text-shadow: none;
+}
+[data-theme='space'] kbd.key {
+  background: transparent;
+  border: var(--bw) solid var(--ink);
+  border-radius: 4px;
+  box-shadow: inset 0 0 8px rgba(63, 220, 126, 0.12);
+  color: var(--amber);
+  font: 400 18px var(--f-mono);
+  text-shadow: 0 0 6px rgba(255, 181, 71, 0.6);
+}
+[data-theme='space'] tr {
+  border-bottom: 2px dashed var(--phosphor-dim) !important;
+}
+[data-theme='space'] td.font-bold {
+  font-weight: 400;
+}
+
+[data-theme='space'] .card {
+  border-radius: 8px;
+  transition:
+    box-shadow 120ms,
+    background 120ms;
+}
+[data-theme='space'] .card .font-bold {
+  font-weight: 400;
+  color: var(--phosphor);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+[data-theme='space'] .card:hover:not(:disabled) {
+  transform: none;
+  color: var(--text);
+  background: rgba(12, 30, 18, 0.9);
+  box-shadow:
+    0 0 22px rgba(63, 220, 126, 0.4),
+    inset 0 0 22px rgba(63, 220, 126, 0.08);
+}
+[data-theme='space'] .card:active:not(:disabled) {
+  transform: scale(0.98);
+}
+/* Selected screen-share source: inverse video. */
+[data-theme='space'] .card.on {
+  background: var(--phosphor);
+  color: var(--on-accent);
+  text-shadow: none;
+  box-shadow: 0 0 16px rgba(109, 255, 154, 0.45);
+}
+
+[data-theme='space'] .modal {
+  background: rgba(1, 3, 2, 0.75);
+}
+[data-theme='space'] .modal footer {
+  background: transparent !important;
+  border-top: 2px dashed var(--phosphor-dim) !important;
+}
+[data-theme='space'] .muted {
+  color: var(--text-light);
+}
+
+/* ---------- loading: an outlined bar with a solid block ---------- */
+[data-theme='space'] .overlay {
+  background: #020403;
+}
+[data-theme='space'] .progress {
+  height: 18px;
+  background: transparent;
+  border-radius: 3px;
+  padding: 3px;
+}
+[data-theme='space'] .progress-fill {
+  border: 0;
+  border-radius: 1px;
+  background-color: var(--mint);
+  box-shadow: 0 0 10px rgba(127, 196, 180, 0.7);
+}
+[data-theme='space'] .progress.busy .progress-fill {
+  background-image: repeating-linear-gradient(90deg, var(--mint) 0 10px, transparent 10px 15px);
+  background-color: transparent;
+  background-size: 15px 100%;
+}
+[data-theme='space'] .empty-card {
+  transform: none;
+}
+
+/* ============ CRT picture: the whole window is a tube TV ============ */
+[data-theme='space'] img {
+  filter: saturate(1.2) contrast(1.05);
+}
+/* Scan lines and the RGB phosphor mask. */
+[data-theme='space'] #root::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 0, 60, 0.025) 0 1px,
+      rgba(0, 255, 120, 0.02) 1px 2px,
+      rgba(0, 120, 255, 0.025) 2px 3px
+    );
+  animation: crt-flicker 0.12s steps(2) infinite;
+}
+/* Curved glass: dark rounded corners, a vignette and a soft reflection. */
+[data-theme='space'] #root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 30px / 38px;
+  box-shadow:
+    0 0 0 40px #010201,
+    inset 0 0 100px 20px rgba(0, 0, 0, 0.6),
+    inset 0 0 18px 4px rgba(0, 0, 0, 0.9);
+  background:
+    radial-gradient(ellipse 70% 40% at 28% 0%, rgba(220, 255, 230, 0.05), transparent 70%),
+    radial-gradient(ellipse 120% 110% at 50% 50%, transparent 65%, rgba(0, 0, 0, 0.4) 100%);
+}
+/* The rolling refresh band. */
+[data-theme='space'] .app::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: -30%;
+  height: 30%;
+  z-index: 9997;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(160, 255, 190, 0.04) 50%, transparent);
+  animation: crt-roll 7s linear infinite;
+}
+@keyframes crt-flicker {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes crt-roll {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(440%);
+  }
+}
+/* Turning on: the picture opens from a bright line, like a tube warming up. */
+[data-theme='space'] .app {
+  animation: crt-on 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes crt-on {
+  0% {
+    transform: scale(1, 0.004);
+    filter: brightness(6) saturate(0);
+  }
+  45% {
+    transform: scale(1, 0.004);
+    filter: brightness(4) saturate(0);
+  }
+  70% {
+    transform: scale(1, 1.02);
+    filter: brightness(1.6);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='space'] #root::after,
+  [data-theme='space'] .app::after,
+  [data-theme='space'] .app,
+  [data-theme='space'] .stage .win-title::after,
+  [data-theme='space'] .titlebar-name::after {
+    animation: none;
+  }
+}
+
+/* ---------- accounts ---------- */
+[data-theme='space'] .acct {
+  border: var(--bw) solid var(--ink);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-light);
+  font: 400 12px var(--f-text);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+[data-theme='space'] .acct:hover {
+  background: rgba(109, 255, 154, 0.08);
+}
+[data-theme='space'] .acct.on {
+  background: var(--phosphor);
+  color: var(--on-accent);
+  text-shadow: none;
+  box-shadow: 0 0 12px rgba(109, 255, 154, 0.45);
+}
+[data-theme='space'] .acct-count {
+  border: 0;
+  border-radius: 3px;
+  background: var(--amber);
+  color: var(--on-accent);
+  font: 400 15px/16px var(--f-mono);
+  text-shadow: none;
+  box-shadow: 0 0 8px rgba(255, 181, 71, 0.6);
+}
+[data-theme='space'] .acct-dot {
+  border: 0;
+  border-radius: 2px;
+  background: var(--amber);
+  box-shadow: 0 0 6px var(--amber);
+}
+[data-theme='space'] .acct-pips {
+  border: var(--bw) solid var(--ink);
+  background: #050806;
+  color: var(--phosphor);
+  font: 400 14px/1 var(--f-mono);
+}
+[data-theme='space'] .bar-btn:disabled {
+  background: transparent;
+}

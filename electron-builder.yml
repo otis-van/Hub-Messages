@@ -1,0 +1,60 @@
+# Packaging config — https://www.electron.build/configuration
+appId: com.hub.app            # must match app.setAppUserModelId() in src/main/index.ts (Windows notifications)
+productName: Hub
+copyright: Copyright © 2026 Hub contributors
+
+directories:
+  output: release/${version}
+  buildResources: build
+
+# Everything the app needs is bundled into out/ by electron-vite.
+files:
+  - out/**
+  - package.json
+asar: true
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]          # add arm64 here (or pass --arm64) for Windows on ARM
+  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Hub
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false   # keep logins if the user reinstalls
+
+mac:
+  icon: build/icon.png
+  category: public.app-category.social-networking
+  target:
+    - target: dmg
+      arch: [universal]
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    NSCameraUsageDescription: Services like WhatsApp and Discord use the camera for video calls.
+    NSMicrophoneUsageDescription: Services like WhatsApp and Discord use the microphone for calls and voice messages.
+  # Set to true (with APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD / APPLE_TEAM_ID env vars) to notarize.
+  notarize: false
+
+dmg:
+  title: ${productName} ${version}
+
+linux:
+  icon: build/icon.png
+  category: Network;InstantMessaging
+  target: [AppImage, deb]
+  maintainer: Hub contributors
+  synopsis: All your messaging web apps in one window
+
+publish: null

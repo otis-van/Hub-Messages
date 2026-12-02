@@ -1,0 +1,900 @@
+@import 'tailwindcss';
+
+/* Dark mode follows the .dark class on <html>, set from the theme setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Same look as Ruota: cream paper, thick ink outlines, solid offset shadows,
+   loud flat colours, heavy display type and retro window chrome. */
+:root {
+  --yellow: #ffd23f;
+  --lime: #b8f04a;
+  --mint: #5fd6c3;
+  --lilac: #b39dff;
+  --pink: #ff8fcb;
+  --blue: #6fa8ff;
+  --orange: #ff8a3d;
+  --red: #ff5c5c;
+  --green: #6fd56b;
+  --white: #ffffff;
+  --on-accent: #111111;
+
+  --bg: #f4e9d2;
+  --blob: #bfe8e0;
+  --surface: #fffaee;
+  --surface-alt: #f0e2c4;
+  --ink: #111111;
+  --shadow: #111111;
+  --text: #111111;
+  --text-light: #5b5346;
+  --muted: #8f8573;
+  --green-text: #1c7a32;
+  --red-text: #c22626;
+
+  --bw: 2.5px;
+  --radius: 14px;
+  --drop: 4px 4px 0 var(--shadow);
+  --drop-sm: 3px 3px 0 var(--shadow);
+  --f-text: 'Space Grotesk', system-ui, sans-serif;
+  --f-title: 'Archivo Black', 'Arial Black', sans-serif;
+  --f-mono: 'Space Mono', monospace;
+}
+:root.dark {
+  --bg: #1d1d21;
+  --blob: #263238;
+  --surface: #2d2d33;
+  --surface-alt: #3a3a42;
+  --ink: #000000;
+  --shadow: #000000;
+  --text: #fff4dd;
+  --text-light: #cfc5b3;
+  --muted: #99938a;
+  --green-text: #9bea9f;
+  --red-text: #ff9a9a;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  font-family: var(--f-text);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse 46% 34% at 0% 0%, var(--blob) 0 99.5%, transparent 100%),
+    radial-gradient(ellipse 40% 38% at 100% 100%, var(--blob) 0 99.5%, transparent 100%),
+    radial-gradient(ellipse 22% 16% at 72% 0%, var(--blob) 0 99.5%, transparent 100%),
+    var(--bg);
+  user-select: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+webview {
+  display: flex;
+}
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ink);
+  border: 4px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+:root.dark ::-webkit-scrollbar-thumb {
+  background-color: var(--muted);
+}
+::-webkit-scrollbar-corner,
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- building blocks ---------- */
+.boxed {
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--drop);
+  background: var(--surface);
+}
+
+.win {
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--drop);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.win-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px 5px 12px;
+  border-bottom: var(--bw) solid var(--ink);
+  background: var(--lilac);
+  flex: none;
+  min-height: 34px;
+}
+.win-title {
+  flex: 1;
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--on-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: lowercase;
+}
+.win-body {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+/* Small square button that sits in a window title bar. */
+.bar-btn {
+  all: unset;
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #111;
+  border-radius: 7px;
+  background: var(--white);
+  color: #111;
+  flex: none;
+}
+.bar-btn svg {
+  width: 14px;
+  height: 14px;
+}
+.bar-btn:hover {
+  background: var(--yellow);
+}
+.bar-btn:active {
+  transform: translate(1px, 1px);
+}
+.bar-btn:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: var(--f-text);
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--on-accent);
+  background: var(--yellow);
+  box-shadow: var(--drop-sm);
+  transition:
+    transform 60ms,
+    box-shadow 60ms;
+}
+.btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+.btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+.btn:focus-visible,
+.tile:focus-visible,
+.nav-item:focus-visible,
+.card:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.btn.small {
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+.btn.surface {
+  background: var(--surface);
+  color: var(--text);
+}
+.btn.lime {
+  background: var(--lime);
+}
+.btn.lilac {
+  background: var(--lilac);
+}
+.btn.blue {
+  background: var(--blue);
+}
+.btn.pink {
+  background: var(--pink);
+}
+.btn.red {
+  background: var(--red);
+}
+.btn.btn:disabled {
+  background: var(--surface-alt);
+  border-style: dashed;
+  border-color: var(--muted);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: default;
+}
+
+.progress {
+  height: 20px;
+  background: var(--surface);
+  border: var(--bw) solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-right: var(--bw) solid var(--ink);
+  background-color: var(--lime);
+  background-image: repeating-linear-gradient(-45deg, rgba(17, 17, 17, 0.16) 0 6px, transparent 6px 12px);
+}
+.progress.busy .progress-fill {
+  width: 100%;
+  border-right: 0;
+  background-size: 17px 17px;
+  animation: busy 600ms linear infinite;
+}
+@keyframes busy {
+  to {
+    background-position: 17px 0;
+  }
+}
+
+.pixel {
+  font-family: var(--f-mono);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.title {
+  font-family: var(--f-title);
+  font-weight: 400;
+}
+.muted {
+  color: var(--text-light);
+}
+.label {
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.switch {
+  all: unset;
+  cursor: pointer;
+  width: 52px;
+  height: 28px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface-alt);
+  position: relative;
+  flex: none;
+  box-shadow: var(--drop-sm);
+  transition: background 100ms;
+}
+.switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  transition: left 100ms;
+  box-sizing: border-box;
+}
+.switch.on {
+  background: var(--lime);
+}
+.switch.on i {
+  left: 27px;
+  background: var(--yellow);
+}
+.switch:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.switch:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* Segmented choice (theme picker). */
+.seg {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--drop-sm);
+}
+.seg button {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 7px;
+  font: 700 13px var(--f-text);
+  white-space: nowrap;
+}
+.seg button:hover {
+  background: var(--surface-alt);
+}
+.seg button.on {
+  background: var(--lime);
+  color: #111;
+  outline: 2px solid var(--ink);
+}
+.seg button:focus-visible {
+  outline: 3px solid var(--blue);
+}
+
+.field {
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: 700 14px var(--f-text);
+  outline: none;
+  user-select: text;
+}
+.field:focus {
+  background: var(--white);
+  color: #111;
+  box-shadow: var(--drop-sm);
+}
+.field::placeholder {
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font: 700 11px var(--f-mono);
+  color: #111;
+}
+
+kbd.key {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--shadow);
+  font: 700 12px var(--f-mono);
+  white-space: nowrap;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  /* Above the services, which Space Age lifts to 10000 over its CRT layers. */
+  z-index: 10010;
+  display: grid;
+  place-items: center;
+  background: rgba(17, 17, 17, 0.5);
+  padding: 24px;
+}
+.modal .win {
+  width: min(760px, 100%);
+  max-height: 100%;
+  box-shadow: 8px 8px 0 var(--shadow);
+}
+.modal .win.wide {
+  width: min(900px, 100%);
+}
+.modal .win-body {
+  overflow-y: auto;
+}
+
+/* ---------- layout ---------- */
+#root {
+  display: flex;
+  flex-direction: column;
+}
+#root > :not(.titlebar) {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Title bar, the same as Ruota's (Windows and Linux; macOS keeps its own). */
+.titlebar {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 0 16px;
+  background: var(--surface);
+  border-bottom: var(--bw) solid var(--ink);
+  -webkit-app-region: drag;
+}
+.titlebar-name {
+  flex: 1;
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text);
+}
+.titlebar-btns {
+  display: flex;
+  gap: 7px;
+  -webkit-app-region: no-drag;
+}
+.titlebar-btns button {
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid #111;
+  border-radius: 50%;
+  color: #111;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--shadow);
+  transition:
+    transform 60ms,
+    box-shadow 60ms;
+}
+.titlebar-btns svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.titlebar-btns .min {
+  background: #ffe53b;
+}
+.titlebar-btns .max {
+  background: #4be36a;
+}
+.titlebar-btns .close {
+  background: #ff5a36;
+}
+.titlebar-btns button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+.titlebar-btns button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+/* Icons appear only while the pointer is over the buttons, as on macOS. */
+.titlebar-btns svg {
+  opacity: 0;
+  transition: opacity 80ms;
+}
+.titlebar-btns:hover svg,
+.titlebar-btns button:focus-visible svg {
+  opacity: 1;
+}
+.titlebar-btns .close svg {
+  transition:
+    opacity 80ms,
+    transform 120ms;
+}
+.titlebar-btns .close:hover svg {
+  transform: rotate(90deg);
+}
+.titlebar-btns button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.app {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+}
+
+/* Service rail */
+.rail {
+  width: 80px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.logo {
+  flex: none;
+  margin: 8px 8px 4px;
+  padding: 7px 0 5px;
+  border: var(--bw) solid var(--ink);
+  border-radius: 11px;
+  background: var(--yellow);
+  color: var(--on-accent);
+  text-align: center;
+  box-shadow: var(--drop-sm);
+  transform: rotate(-3deg);
+}
+.logo b {
+  display: block;
+  font-family: var(--f-title);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+.rail-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 10px;
+  scrollbar-width: none;
+}
+.rail-foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 12px;
+  border-top: var(--bw) solid var(--ink);
+  background: var(--surface-alt);
+}
+
+.tile {
+  all: unset;
+  position: relative;
+  width: 50px;
+  height: 50px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border: var(--bw) solid transparent;
+  border-radius: 12px;
+  transition:
+    transform 60ms,
+    box-shadow 60ms;
+}
+.tile:hover {
+  background: var(--surface-alt);
+}
+.tile.on {
+  background: var(--c, var(--lime));
+  border-color: var(--ink);
+  box-shadow: var(--drop-sm);
+}
+.tile:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.tile.dragging {
+  opacity: 0.35;
+}
+.tile.drop-target {
+  border-color: var(--ink);
+  border-style: dashed;
+}
+.tile img {
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(1.5px 1.5px 0 var(--shadow));
+}
+.tile .letter {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  font: 400 15px var(--f-title);
+  color: #111;
+}
+/* Square rail buttons (add, settings). */
+.tile.tool {
+  width: 42px;
+  height: 42px;
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--drop-sm);
+  color: var(--text);
+}
+.tile.tool:hover {
+  background: var(--yellow);
+  color: #111;
+}
+.tile.tool svg {
+  width: 20px;
+  height: 20px;
+}
+
+.badge {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--red);
+  color: #111;
+  font: 700 11px/1 var(--f-mono);
+  pointer-events: none;
+}
+.dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+  pointer-events: none;
+}
+.muted-mark {
+  position: absolute;
+  bottom: -5px;
+  right: -6px;
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  pointer-events: none;
+}
+.muted-mark svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* Service window */
+.stage {
+  flex: 1;
+  min-width: 0;
+}
+.stage > .win-body {
+  background: var(--white);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+}
+
+.empty-card {
+  padding: 26px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 380px;
+  text-align: center;
+  transform: rotate(-1deg);
+}
+
+/* ---------- settings ---------- */
+.nav-item {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+  border: var(--bw) solid transparent;
+  border-radius: 10px;
+  font: 700 14px var(--f-text);
+}
+.nav-item:hover {
+  background: var(--surface-alt);
+}
+.nav-item.on {
+  background: var(--c, var(--lime));
+  color: var(--on-accent);
+  border-color: var(--ink);
+  box-shadow: var(--drop-sm);
+}
+.nav-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--c, var(--lime));
+  flex: none;
+}
+.nav-item.on .nav-dot {
+  background: var(--surface);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 2px dashed var(--surface-alt);
+}
+.row:last-child {
+  border-bottom: 0;
+}
+
+.card {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 10px 12px;
+  cursor: pointer;
+  border: var(--bw) solid var(--ink);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--drop-sm);
+  text-align: center;
+  transition:
+    transform 60ms,
+    box-shadow 60ms;
+}
+.card:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow);
+  background: var(--c, var(--yellow));
+  color: #111;
+}
+.card:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+.card.on {
+  background: var(--yellow);
+  color: #111;
+}
+.card:disabled {
+  border-style: dashed;
+  border-color: var(--muted);
+  box-shadow: none;
+  color: var(--muted);
+  cursor: default;
+}
+.card:disabled img {
+  opacity: 0.4;
+}
+
+/* ---------- accounts ---------- */
+/* Account switcher in the service window's title bar. */
+.acct-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 65%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.acct {
+  all: unset;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  height: 24px;
+  padding: 0 9px;
+  cursor: pointer;
+  border: 2px solid #111;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.45);
+  color: #111;
+  font: 700 12px var(--f-text);
+}
+.acct:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+.acct.on {
+  background: var(--white);
+  box-shadow: 2px 2px 0 #111;
+}
+.acct:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.acct-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acct-count {
+  flex: none;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 2px solid #111;
+  border-radius: 999px;
+  background: var(--red);
+  font: 700 10px/14px var(--f-mono);
+  text-align: center;
+}
+.acct-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+/* Number of accounts, bottom-left of a sidebar icon. */
+.acct-pips {
+  position: absolute;
+  bottom: -5px;
+  left: -6px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: 700 10px/1 var(--f-mono);
+  pointer-events: none;
+}
+.bar-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: var(--white);
+}
+.svc-head .bar-btn {
+  border-color: var(--ink);
+}

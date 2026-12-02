@@ -1,0 +1,39 @@
+# Builds the Windows installer and the macOS .dmg.
+# Runs on demand (Actions tab → Build installers → Run workflow) or when a v* tag is pushed.
+name: Build installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            artifacts: release/*/*.exe
+          - os: macos-latest
+            script: dist:mac
+            artifacts: release/*/*.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+        env:
+          # No signing certificates configured: build unsigned installers.
+          # To sign, add CSC_LINK / CSC_KEY_PASSWORD secrets and remove this line.
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hub-${{ matrix.os }}
+          path: ${{ matrix.artifacts }}
+          if-no-files-found: error
