@@ -1,7 +1,7 @@
 {
   "name": "hub",
   "productName": "Hub",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "All your messaging web apps in one window.",
   "main": "./out/main/index.js",
   "author": "Hub contributors",
