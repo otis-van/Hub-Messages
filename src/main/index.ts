@@ -15,6 +15,7 @@ import {
   setActiveId,
   setAutoName,
   setCloseToTray,
+  setHardwareAcceleration,
   setTheme,
   stateEvents,
   store,
@@ -29,6 +30,10 @@ import { renderIconPNG } from './iconArt'
 import { registerScreenPickerIpc } from './screenPicker'
 
 app.userAgentFallback = CHROME_USER_AGENT
+
+// GPU drawing costs about 60 MB per open service in the GPU process. Chat pages don't need it,
+// so it is off unless the user turns it on in Settings (must be decided before the app is ready).
+if (!store.get('hardwareAcceleration')) app.disableHardwareAcceleration()
 
 const isMac = process.platform === 'darwin'
 let mainWindow: BrowserWindow | null = null
@@ -195,6 +200,12 @@ function showServiceMenu(id: string): void {
     { label: instanceLabel(instance), enabled: false },
     { type: 'separator' },
     { label: 'Reload', click: () => reloadInstance(id) },
+    {
+      // The shell unloads the page; opening the service wakes it up again.
+      label: 'Sleep now',
+      enabled: guests.has(id) && store.get('activeId') !== id,
+      click: () => sendToShell('service:sleep', id)
+    },
     {
       label: 'Mute notifications',
       type: 'checkbox',
@@ -489,10 +500,15 @@ function registerIpc(): void {
     const p = patch as Record<string, unknown>
     if ('theme' in p) setTheme(p.theme)
     if ('closeToTray' in p) setCloseToTray(p.closeToTray)
+    if ('hardwareAcceleration' in p) setHardwareAcceleration(p.hardwareAcceleration)
     if (typeof p.launchAtStartup === 'boolean') {
       setLaunchAtStartup(p.launchAtStartup)
       publishState()
     }
+  })
+  shellHandle('app:restart', () => {
+    app.relaunch()
+    quit()
   })
   shellHandle('badges:get', () => badges.snapshot())
   shellHandle('window:control', (action) => {

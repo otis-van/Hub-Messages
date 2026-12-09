@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AppState, BadgeMap, ScreenPickerRequest, ServiceInstance } from '@shared/types'
 import Sidebar from './components/Sidebar'
 import ServiceView from './components/ServiceView'
@@ -12,11 +12,18 @@ import { getService } from '@services/index'
 import AccountTabs from './components/AccountTabs'
 import { accountLabel } from './labels'
 
+/** A service with "Sleep when idle" is unloaded after this long in the background. */
+const IDLE_MS = 10 * 60_000
+
 export default function App() {
   const [state, setState] = useState<AppState | null>(null)
   const [badges, setBadges] = useState<BadgeMap>({})
   const [settingsTab, setSettingsTab] = useState<SettingsTab | null>(null)
   const [pickers, setPickers] = useState<ScreenPickerRequest[]>([])
+  // Services whose page is unloaded to save memory. Opening one loads it again.
+  const [asleep, setAsleep] = useState<ReadonlySet<string>>(new Set())
+  const lastSeen = useRef<Record<string, number>>({})
+  const activeRef = useRef<string | null>(null)
 
   useEffect(() => {
     void window.hub.getState().then(setState)
@@ -42,6 +49,15 @@ export default function App() {
 
   // Shortcut / notification click / tray: show that service.
   useEffect(() => window.hub.onActivate(activate), [activate])
+
+  // "Sleep now" from the right-click menu.
+  useEffect(
+    () =>
+      window.hub.onSleep((id) => {
+        if (id !== activeRef.current) setAsleep((s) => new Set(s).add(id))
+      }),
+    []
+  )
 
   const reorder = useCallback((instances: ServiceInstance[]) => {
     setState((s) => (s ? { ...s, instances } : s))
@@ -78,9 +94,47 @@ export default function App() {
     document.title = total.direct ? `(${total.direct}) Hub` : 'Hub'
   }, [total])
 
+  const activeId = state && enabled.some((i) => i.id === state.activeId) ? state.activeId : (enabled[0]?.id ?? null)
+  activeRef.current = activeId
+
+  // At startup, services set to sleep stay unloaded until opened.
+  const started = useRef(false)
+  useEffect(() => {
+    if (!state || started.current) return
+    started.current = true
+    setAsleep(new Set(enabled.filter((i) => i.sleepWhenIdle && i.id !== activeId).map((i) => i.id)))
+  }, [state, enabled, activeId])
+
+  // Opening a service wakes it; leaving one starts its idle clock.
+  useEffect(() => {
+    if (!activeId) return
+    setAsleep((s) => {
+      if (!s.has(activeId)) return s
+      const next = new Set(s)
+      next.delete(activeId)
+      return next
+    })
+    return () => {
+      lastSeen.current[activeId] = Date.now()
+    }
+  }, [activeId])
+
+  // Every half minute, put services that have been in the background too long to sleep.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = Date.now()
+      const due = enabled.filter((i) => {
+        if (!i.sleepWhenIdle || i.id === activeRef.current) return false
+        lastSeen.current[i.id] ??= now
+        return now - lastSeen.current[i.id] >= IDLE_MS
+      })
+      if (due.length) setAsleep((s) => (due.every((i) => s.has(i.id)) ? s : new Set([...s, ...due.map((i) => i.id)])))
+    }, 30_000)
+    return () => clearInterval(timer)
+  }, [enabled])
+
   if (!state) return null
 
-  const activeId = enabled.some((i) => i.id === state.activeId) ? state.activeId : (enabled[0]?.id ?? null)
   const picker = pickers[0]
 
   const activeInstance = enabled.find((i) => i.id === activeId)
@@ -102,6 +156,7 @@ export default function App() {
         activeId={activeId}
         lastActive={state.lastActive ?? {}}
         badges={badges}
+        asleep={asleep}
         onSelect={activate}
         onReorder={reorder}
         onAdd={() => setSettingsTab('services')}
@@ -118,6 +173,7 @@ export default function App() {
               accounts={accounts}
               activeId={activeInstance.id}
               badges={badges}
+              asleep={asleep}
               onSelect={activate}
               onAdd={() => void addAccount(activeInstance.serviceId)}
             />
@@ -137,9 +193,11 @@ export default function App() {
           )
         }
       >
-        {enabled.map((instance) => (
-          <ServiceView key={instance.id} instance={instance} active={instance.id === activeId} />
-        ))}
+        {enabled.map((instance) =>
+          asleep.has(instance.id) && instance.id !== activeId ? null : (
+            <ServiceView key={instance.id} instance={instance} active={instance.id === activeId} />
+          )
+        )}
         {enabled.length === 0 && (
           <div className="overlay">
             <div className="empty-card boxed">

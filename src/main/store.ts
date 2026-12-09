@@ -22,6 +22,8 @@ interface Schema {
   closeToTray: boolean
   theme: Theme
   permissions: PermissionMap
+  /** Draw with the GPU. Off by default: it costs about 60 MB per service. */
+  hardwareAcceleration: boolean
 }
 
 const defaultInstances: ServiceInstance[] = SERVICES.map((s) => ({
@@ -39,7 +41,8 @@ export const store = new Store<Schema>({
     windowBounds: { width: 1280, height: 820 },
     closeToTray: true,
     theme: 'system',
-    permissions: {}
+    permissions: {},
+    hardwareAcceleration: false
   }
 })
 
@@ -119,7 +122,7 @@ export function updateInstance(id: unknown, patch: unknown): ServiceInstance | n
     if (name) next.name = clean.name = name
     else delete next.name
   }
-  for (const key of ['enabled', 'muteNotifications', 'muteAudio'] as const) {
+  for (const key of ['enabled', 'muteNotifications', 'muteAudio', 'sleepWhenIdle'] as const) {
     if (typeof p[key] === 'boolean') next[key] = clean[key] = p[key] as boolean
   }
   list[idx] = next
@@ -193,6 +196,13 @@ export function setCloseToTray(value: unknown): void {
   }
 }
 
+export function setHardwareAcceleration(value: unknown): void {
+  if (typeof value === 'boolean') {
+    store.set('hardwareAcceleration', value)
+    changed()
+  }
+}
+
 export function notifyStateChanged(): void {
   changed()
 }
@@ -205,7 +215,8 @@ export function getAppState(launchAtStartup: boolean): AppState {
     settings: {
       theme: store.get('theme'),
       closeToTray: store.get('closeToTray'),
-      launchAtStartup
+      launchAtStartup,
+      hardwareAcceleration: store.get('hardwareAcceleration')
     },
     permissions: store.get('permissions')
   }

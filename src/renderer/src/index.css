@@ -898,3 +898,29 @@ kbd.key {
 .svc-head .bar-btn {
   border-color: var(--ink);
 }
+
+/* Sleeping services (unloaded to save memory) */
+.tile.asleep img,
+.tile.asleep .letter {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.sleep-mark {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font: 700 11px/1 var(--f-mono, monospace);
+  pointer-events: none;
+}
+.acct.asleep .acct-name {
+  opacity: 0.55;
+  font-style: italic;
+}

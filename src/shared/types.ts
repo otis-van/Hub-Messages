@@ -13,10 +13,12 @@ export interface ServiceInstance {
   muteNotifications?: boolean
   /** Silence all audio played by this service. */
   muteAudio?: boolean
+  /** Unload the page after a while in the background to save memory (no notifications while asleep). */
+  sleepWhenIdle?: boolean
 }
 
 /** Fields of an instance the user can edit from the shell. */
-export type InstancePatch = Partial<Pick<ServiceInstance, 'name' | 'enabled' | 'muteNotifications' | 'muteAudio'>>
+export type InstancePatch = Partial<Pick<ServiceInstance, 'name' | 'enabled' | 'muteNotifications' | 'muteAudio' | 'sleepWhenIdle'>>
 
 /** 'space' is Ruota's Space Age look; it counts as dark for the OS and web pages. */
 export type Theme = 'system' | 'light' | 'dark' | 'space'
@@ -27,6 +29,8 @@ export interface Settings {
   closeToTray: boolean
   /** Start Hub (hidden in the tray) when the user logs in. */
   launchAtStartup: boolean
+  /** Use the GPU to draw pages. Off saves a lot of memory; takes effect after a restart. */
+  hardwareAcceleration: boolean
 }
 
 /** Device permissions Hub asks about, remembered per service instance. */
@@ -95,6 +99,8 @@ export interface HubApi {
   windowControl(action: 'close' | 'minimize' | 'maximize'): Promise<void>
 
   setSettings(patch: Partial<Settings>): Promise<void>
+  /** Quit and start Hub again (to apply the hardware acceleration setting). */
+  restart(): Promise<void>
 
   /** Current unread counts, keyed by instance id. */
   getBadges(): Promise<BadgeMap>
@@ -103,6 +109,8 @@ export interface HubApi {
   onActivate(cb: (instanceId: string) => void): () => void
   /** Main asks the shell to open the settings panel. */
   onOpenSettings(cb: () => void): () => void
+  /** Main asks the shell to put a service to sleep (unload it) now. */
+  onSleep(cb: (instanceId: string) => void): () => void
   /** Windows only: PNG data URL for the taskbar overlay badge, or null to clear. */
   setOverlayIcon(dataUrl: string | null, description: string): void
 

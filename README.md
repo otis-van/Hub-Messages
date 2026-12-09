@@ -91,14 +91,16 @@ Each service account runs in its own `<webview>` with the partition `persist:<in
 Open Settings with the gear at the bottom of the sidebar, or with Ctrl/⌘ + ,. It has three tabs:
 
 - **General:**
-  - Theme: System, Light or Dark. This styles Hub's own interface and native dialogs.
+  - Theme: System, Light, Dark or Space age. This styles Hub's own interface and native dialogs.
   - Minimize to tray on close.
   - Launch at startup.
+  - Hardware acceleration. Off by default: drawing with the GPU costs about 60 MB per open service. Turn it on if video calls stutter; it applies after a restart.
 - **Services:** each account has:
   - a custom name
   - Enabled (a disabled account is unloaded and hidden)
   - Mute notifications
   - Mute audio
+  - Sleep when idle: after 10 minutes in the background the page is unloaded to save memory. A sleeping account shows a "z" in the sidebar, gets no notifications, and loads again when you open it. Right-click → *Sleep now* does it at once.
   - its saved camera/microphone choices, with a Reset button
   - Reload, Clear cache & log out, and Remove
 

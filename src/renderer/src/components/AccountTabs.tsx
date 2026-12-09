@@ -5,6 +5,7 @@ interface Props {
   accounts: ServiceInstance[]
   activeId: string
   badges: BadgeMap
+  asleep: ReadonlySet<string>
   onSelect(id: string): void
   onAdd(): void
 }
@@ -13,7 +14,7 @@ interface Props {
  * Account switcher in the service window's title bar. With one account it is
  * just the "add account" button; with several, one tab per account.
  */
-export default function AccountTabs({ accounts, activeId, badges, onSelect, onAdd }: Props) {
+export default function AccountTabs({ accounts, activeId, badges, asleep, onSelect, onAdd }: Props) {
   return (
     <div className="acct-tabs" role="tablist" aria-label="Accounts">
       {accounts.length > 1 &&
@@ -27,8 +28,8 @@ export default function AccountTabs({ accounts, activeId, badges, onSelect, onAd
               type="button"
               role="tab"
               aria-selected={on}
-              title={label}
-              className={`acct ${on ? 'on' : ''}`}
+              title={asleep.has(a.id) ? `${label} (asleep)` : label}
+              className={`acct ${on ? 'on' : ''} ${asleep.has(a.id) ? 'asleep' : ''}`}
               onClick={() => onSelect(a.id)}
               onContextMenu={(e) => {
                 e.preventDefault()

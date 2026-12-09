@@ -11,6 +11,8 @@ interface Props {
   activeId: string | null
   lastActive: Record<string, string>
   badges: BadgeMap
+  /** Accounts whose page is unloaded to save memory. */
+  asleep: ReadonlySet<string>
   onSelect(id: string): void
   onReorder(instances: ServiceInstance[]): void
   onAdd(): void
@@ -29,6 +31,7 @@ export default function Sidebar({
   activeId,
   lastActive,
   badges,
+  asleep,
   onSelect,
   onReorder,
   onAdd,
@@ -69,7 +72,9 @@ export default function Sidebar({
             total.direct += badges[i.id]?.direct ?? 0
             total.indirect += badges[i.id]?.indirect ?? 0
           }
-          const label = enabled.length > 1 ? `${service.name} (${enabled.length} accounts)` : accountLabel(target)
+          const name = enabled.length > 1 ? `${service.name} (${enabled.length} accounts)` : accountLabel(target)
+          const sleeping = enabled.length > 0 && enabled.every((i) => asleep.has(i.id))
+          const label = sleeping ? `${name}, asleep` : name
           const active = group.serviceId === activeService
           const src = iconUrl(service.icon)
           const accent = accentFor(service.id)
@@ -110,6 +115,7 @@ export default function Sidebar({
               className={[
                 'tile',
                 active ? 'on' : '',
+                sleeping ? 'asleep' : '',
                 dragId === group.serviceId ? 'dragging' : '',
                 overId === group.serviceId && dragId !== group.serviceId ? 'drop-target' : ''
               ].join(' ')}
@@ -128,6 +134,11 @@ export default function Sidebar({
               )}
               <Badge badge={total} />
               {muted && <MutedMark />}
+              {sleeping && (
+                <span className="sleep-mark" aria-hidden>
+                  z
+                </span>
+              )}
             </button>
           )
         })}

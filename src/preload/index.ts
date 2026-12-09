@@ -24,11 +24,13 @@ const api: HubApi = {
   windowControl: (action) => ipcRenderer.invoke('window:control', action),
 
   setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
+  restart: () => ipcRenderer.invoke('app:restart'),
 
   getBadges: () => ipcRenderer.invoke('badges:get'),
   onBadges: (cb) => subscribe<BadgeMap>('badges:update', cb),
   onActivate: (cb) => subscribe<string>('service:activate', cb),
   onOpenSettings: (cb) => subscribe<void>('ui:open-settings', () => cb()),
+  onSleep: (cb) => subscribe<string>('service:sleep', cb),
   setOverlayIcon: (dataUrl, description) => ipcRenderer.send('badges:overlay', dataUrl, description),
 
   onScreenPicker: (cb) => subscribe<ScreenPickerRequest>('screen-picker:open', cb),

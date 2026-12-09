@@ -76,8 +76,12 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   )
 }
 
+/** Hardware acceleration as Hub was started with: changing it needs a restart. */
+let gpuAtStart: boolean | undefined
+
 function General({ state }: { state: AppState }) {
   const { settings } = state
+  gpuAtStart ??= settings.hardwareAcceleration
   const isMac = window.hub.platform === 'darwin'
   return (
     <section>
@@ -121,6 +125,23 @@ function General({ state }: { state: AppState }) {
           onChange={(v) => void window.hub.setSettings({ launchAtStartup: v })}
         />
       </Row>
+      <Row
+        label="Hardware acceleration"
+        hint="Draw pages with the graphics card. Off uses much less memory (about 60 MB per service); turn it on if video calls stutter."
+      >
+        <Toggle
+          label="Hardware acceleration"
+          checked={settings.hardwareAcceleration}
+          onChange={(v) => void window.hub.setSettings({ hardwareAcceleration: v })}
+        />
+      </Row>
+      {settings.hardwareAcceleration !== gpuAtStart && (
+        <Row label="Restart needed" hint="Hardware acceleration changes after Hub restarts.">
+          <Button variant="primary" onClick={() => void window.hub.restart()}>
+            Restart Hub
+          </Button>
+        </Row>
+      )}
     </section>
   )
 }
@@ -148,7 +169,8 @@ function Services({ state, onAdded }: { state: AppState; onAdded(i: ServiceInsta
         {groups.length === 0 && <p className="muted">No services yet. Add one below.</p>}
         <p className="muted mb-4 text-xs">
           Use the arrows (or drag the icons in the sidebar) to change the order. Accounts of the same service share one
-          sidebar icon.
+          sidebar icon. &ldquo;Sleep when idle&rdquo; unloads an account after 10 minutes in the background to save
+          memory; it shows no notifications while asleep and loads again when you open it.
         </p>
         <ol className="space-y-7">
           {groups.map((g, idx) => {
@@ -294,6 +316,17 @@ function InstanceRow({
               onChange={(v) => update({ muteAudio: v })}
             />
             Mute audio
+          </label>
+          <label
+            className="flex items-center gap-2"
+            title="Unloads the page after 10 minutes in the background to save memory. No notifications while asleep; opening it loads it again."
+          >
+            <Toggle
+              label="Sleep when idle"
+              checked={instance.sleepWhenIdle === true}
+              onChange={(v) => update({ sleepWhenIdle: v })}
+            />
+            Sleep when idle
           </label>
         </div>
 
