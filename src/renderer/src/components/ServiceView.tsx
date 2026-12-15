@@ -53,7 +53,9 @@ export default function ServiceView({ instance, active }: Props) {
       style={{ visibility: active ? 'visible' : 'hidden', zIndex: active ? 1 : 0 }}
       aria-hidden={!active}
     >
-      <webview ref={ref} src={src} partition={partitionFor(instance.id)} allowpopups className="h-full w-full" />
+      {/* allowpopups must be a string: React drops a bare `true` on this attribute, and then
+          Chromium blocks every link that opens a new window before the main process sees it. */}
+      <webview ref={ref} src={src} partition={partitionFor(instance.id)} allowpopups={'true' as never} className="h-full w-full" />
       {(loading || error) && (
         <div className="overlay">
           {error ? (

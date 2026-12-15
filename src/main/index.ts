@@ -105,8 +105,37 @@ function setupGuest(contents: WebContents): void {
         }
       }
     }
+    // Some pages open a blank window first and set its address afterwards (to hide the referrer).
+    // Open it hidden and send it on once the real address is known.
+    if (url === '' || url === 'about:blank') {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          show: false,
+          webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
+        }
+      }
+    }
     openExternal(url)
     return { action: 'deny' }
+  })
+
+  contents.on('did-create-window', (win, { url }) => {
+    if (url !== '' && url !== 'about:blank') return
+    let done = false
+    const giveUp = setTimeout(() => !win.isDestroyed() && win.destroy(), 30_000)
+    win.webContents.on('did-start-navigation', (details) => {
+      const next = details.url
+      if (done || !details.isMainFrame || next === '' || next === 'about:blank') return
+      done = true
+      clearTimeout(giveUp)
+      if (allowed(next)) {
+        win.show()
+        return
+      }
+      openExternal(next)
+      setImmediate(() => !win.isDestroyed() && win.destroy())
+    })
   })
 
   contents.on('will-navigate', (event, url) => {
